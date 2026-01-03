@@ -1,0 +1,99 @@
+<!-- Include the CSS at the top -->
+<link rel="stylesheet" href="{{ 'recommendations.css' | asset_url }}">
+
+<section class="recommended-products-section">
+  <!-- Heading + Shop All -->
+  <div class="carousel-header">
+    <h2 class="carousel-heading">{{ section.settings.heading }}</h2>
+    {% if section.settings.shop_all_text != blank %}
+      <a href="{{ section.settings.shop_all_link }}" class="shop-all-link">{{ section.settings.shop_all_text }}</a>
+    {% endif %}
+  </div>
+
+  <!-- Carousel wrapper -->
+  <div class="carousel-wrapper"
+       data-autoplay="{{ section.settings.autoplay }}"
+       data-autoplay-speed="{{ section.settings.autoplay_speed }}"
+       data-desktop-items="{{ section.settings.desktop_items }}"
+       data-mobile-items="{{ section.settings.mobile_items }}"
+       data-spacing="{{ section.settings.spacing }}">
+
+    {% if section.settings.enable_carousel %}
+      {% if section.settings.show_arrows %}
+        <button class="carousel-arrow left">&lt;</button>
+        <button class="carousel-arrow right">&gt;</button>
+      {% endif %}
+
+      <div class="carousel-track">
+        {% for product in collections.all.products limit: section.settings.total_products %}
+          <div class="carousel-item">
+            <div class="product-card">
+              <a href="{{ product.url }}">
+                <div class="product-image">
+                  <img src="{{ product.featured_image | image_url: width:400 }}"
+                       width="400" height="400" alt="{{ product.title }}">
+                </div>
+                <div class="product-info">
+                  <h3 class="product-title">{{ product.title }}</h3>
+                  <p class="product-price">{{ product.price | money }}</p>
+                </div>
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if section.settings.show_dots %}
+        <div class="carousel-dots">
+          {% for product in collections.all.products limit: section.settings.total_products %}
+            <span class="dot"></span>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+    {% else %}
+      <!-- Non-carousel fallback -->
+      <div class="product-list">
+        {% for product in collections.all.products limit: section.settings.total_products %}
+          <div class="product-card">
+            <a href="{{ product.url }}">
+              <div class="product-image">
+                <img src="{{ product.featured_image | image_url: width:400 }}"
+                     width="400" height="400" alt="{{ product.title }}">
+              </div>
+              <div class="product-info">
+                <h3 class="product-title">{{ product.title }}</h3>
+                <p class="product-price">{{ product.price | money }}</p>
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product Carousel",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Section heading", "default": "Browse our latest products" },
+    { "type": "range", "id": "total_products", "label": "Total number of products", "min": 2, "max": 12, "default": 6 },
+    { "type": "range", "id": "desktop_items", "label": "Desktop items per slide", "min": 1, "max": 6, "default": 4 },
+    { "type": "range", "id": "mobile_items", "label": "Mobile items per slide", "min": 1, "max": 3, "default": 2 },
+    { "type": "select", "id": "spacing", "label": "Spacing between cards", "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ], "default": "medium" },
+    { "type": "checkbox", "id": "enable_carousel", "label": "Enable carousel", "default": true },
+    { "type": "checkbox", "id": "autoplay", "label": "Autoplay", "default": false },
+    { "type": "number", "id": "autoplay_speed", "label": "Autoplay speed (ms)", "default": 3000 },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show arrows", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "Show pagination dots", "default": true },
+    { "type": "text", "id": "shop_all_text", "label": "Shop all text", "default": "Shop all" },
+    { "type": "url", "id": "shop_all_link", "label": "Shop all link", "default": "/collections/all" }
+  ],
+  "presets": [{ "name": "Product Carousel" }]
+}
+{% endschema %}
